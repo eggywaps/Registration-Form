@@ -576,6 +576,48 @@ button {
   .snowfall { display:none; }
 }
 
+/* ===================== Edit attendee (pop-up form) ===================== */
+.row-actions,
+.attendee .row-actions {
+  display:flex;
+  gap:8px;
+  flex:0 0 auto;
+  min-width:auto;
+}
+
+.edit {
+  border:0;
+  background:#e8f0fa;
+  color:var(--blue);
+  border-radius:8px;
+  padding:7px 11px;
+  cursor:pointer;
+}
+
+.edit-box {
+  text-align:left;
+}
+
+.edit-box h3 {
+  margin:0 0 18px;
+}
+
+.edit-actions {
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+
+.edit-actions .primary {
+  margin-top:0;
+  flex:1;
+}
+
+.edit-actions .secondary {
+  flex:0 0 auto;
+  padding:0 20px;
+}
+
 /* ===================== Responsive ===================== */
 /* Layout changes happen only at these breakpoints; everything between them
    (headings, header logo, card padding, etc.) already scales fluidly. */
@@ -618,5 +660,5 @@ button {
 
 /* Touch screens: comfortable tap targets */
 @media (hover:none) and (pointer:coarse) {
-  .tab, .secondary, .primary, .remove, input, select { min-height:44px; }
+  .tab, .secondary, .primary, .remove, .edit, input, select { min-height:44px; }
 }
