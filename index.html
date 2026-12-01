@@ -93,6 +93,24 @@
   </div>
 </div>
 
+<div class="modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle" aria-hidden="true">
+  <div class="modal-box edit-box">
+    <h3 id="editTitle">Edit attendee</h3>
+    <form id="editForm">
+      <label for="editName">Full name</label>
+      <input id="editName" maxlength="80" required autocomplete="off">
+      <label for="editDept" style="margin-top:14px">Department</label>
+      <select id="editDept" required></select>
+      <input id="editDeptOther" class="hidden" maxlength="60" placeholder="Type department" style="margin-top:10px" autocomplete="off">
+      <div id="editError" class="status" role="alert"></div>
+      <div class="edit-actions">
+        <button class="secondary" id="editCancel" type="button">Cancel</button>
+        <button class="primary" id="editSave" type="submit">Save changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 (() => {
@@ -212,6 +230,15 @@
     return result.attendees || [];
   }
   const deleteOnline = (name, dept) => jsonp({ action: "delete", name, dept: dept || "" });
+  async function updateOnline(name, dept, newName, newDept) {
+    const result = await jsonp({ action: "update", name, dept: dept || "", newName, newDept });
+    if (!result || !result.ok) {
+      const err = new Error((result && result.message) || "The database did not accept this change.");
+      err.rejected = true;                 // the database answered "no" (not a connection problem)
+      throw err;
+    }
+    return result;
+  }
 
   /* =====================================================================
      5. LOCAL LIST
@@ -238,6 +265,61 @@
     attendees = attendees.filter(x => x.id !== a.id);
     queueRemove(a.name, a.dept);
     saveState(); render();
+  }
+
+  /* =====================================================================
+     5b. EDIT AN ATTENDEE  (the "U" in CRUD)
+     ===================================================================== */
+  let editing = null;                                       // the attendee being edited
+
+  function openEdit(a) {
+    editing = a;
+    const known = CONFIG.departments.includes(a.dept);
+    $("editName").value = a.name;
+    $("editDept").value = known ? a.dept : (a.dept ? CONFIG.otherValue : "");
+    $("editDeptOther").value = known ? "" : (a.dept || "");
+    $("editDeptOther").classList.toggle("hidden", known || !a.dept);
+    $("editDeptOther").required = !known && !!a.dept;
+    $("editError").className = "status";
+    $("editModal").classList.add("show");
+    $("editModal").setAttribute("aria-hidden", "false");
+    $("editName").focus({ preventScroll: true });
+  }
+
+  function closeEdit() {
+    $("editModal").classList.remove("show");
+    $("editModal").setAttribute("aria-hidden", "true");
+    editing = null;
+  }
+
+  async function saveEdit() {
+    const old = editing;
+    if (!old) return;
+    const name = titleName(cleanName($("editName").value));
+    const dept = getDept("editDept", "editDeptOther");
+    const fail = msg => showStatus($("editError"), msg, "err");
+
+    if (!name) return fail("Enter a name.");
+    if (!dept) return fail("Choose a department.");
+    if (sameAtt(old, name, dept) && name === old.name && dept === old.dept) { closeEdit(); return; }       // nothing changed
+    if (attendees.some(a => a !== old && sameAtt(a, name, dept))) return fail("Someone with that name and department is already on the list.");
+
+    const btn = $("editSave");
+    btn.disabled = true;
+    try {
+      if (old.synced && backendUrl) {                       // already in the Sheet: change it there first
+        try { await updateOnline(old.name, old.dept, name, dept); }
+        catch (e) { return fail(e.rejected ? e.message : e.message + " Try again when online."); }
+      } else {                                              // still waiting on this device: fix the waiting entry too
+        const q = queue.find(x => sameAtt(x, old.name, old.dept || ""));
+        if (q) { q.name = name; q.dept = dept; }
+      }
+      old.name = name; old.dept = dept;
+      saveState(); render(); closeEdit();
+      showStatus($("adminStatus"), "Updated: " + name + " · " + dept, "ok");
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   /* =====================================================================
@@ -287,7 +369,7 @@
      7. DEPARTMENT DROPDOWNS  (+ the "Others" text box)
      ===================================================================== */
   function fillDepartments() {
-    ["dept", "manualDept"].forEach(id => {
+    ["dept", "manualDept", "editDept"].forEach(id => {
       const sel = $(id);
       sel.innerHTML = "";
       const add = (value, text) => { const o = document.createElement("option"); o.value = value; o.textContent = text; sel.appendChild(o); };
@@ -318,7 +400,7 @@
     $(selectId).addEventListener("change", () => {
       const on = $(selectId).value === CONFIG.otherValue;
       $(otherId).classList.toggle("hidden", !on);
-      $(otherId).required = on && selectId === "dept";
+      $(otherId).required = on && (selectId === "dept" || selectId === "editDept");
       if (on) $(otherId).focus(); else $(otherId).value = "";
     });
   }
@@ -342,7 +424,11 @@
       left.append(document.createElement("br"), meta);
       const del = document.createElement("button"); del.className = "remove"; del.textContent = "Remove";
       del.onclick = () => removeAttendee(a);
-      row.append(left, del);
+      const edit = document.createElement("button"); edit.className = "edit"; edit.textContent = "Edit";
+      edit.onclick = () => openEdit(a);
+      const actions = document.createElement("div"); actions.className = "row-actions";
+      actions.append(edit, del);
+      row.append(left, actions);
       list.appendChild(row);
     });
   }
@@ -587,10 +673,14 @@
     $("printQr").onclick = () => window.print();
     $("successClose").onclick = () => hidePopup(true);
     $("successModal").addEventListener("click", e => { if (e.target === $("successModal")) hidePopup(false); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape") hidePopup(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { hidePopup(false); closeEdit(); } });
 
     bindOther("dept", "deptOther");
     bindOther("manualDept", "manualDeptOther");
+    bindOther("editDept", "editDeptOther");
+    $("editForm").addEventListener("submit", e => { e.preventDefault(); saveEdit(); });
+    $("editCancel").onclick = closeEdit;
+    $("editModal").addEventListener("click", e => { if (e.target === $("editModal")) closeEdit(); });
     window.addEventListener("hashchange", applyMode);
     window.addEventListener("online", syncAll);
     document.addEventListener("visibilitychange", () => { if (!document.hidden && queue.length) syncAll(); });
