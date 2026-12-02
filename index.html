@@ -1,707 +1,691 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#102b4e">
-  <meta name="description" content="Christmas Party 2026 attendee registration">
-  <title>Christmas Party 2026 | Registration</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-<div class="snow"></div>
-<header>
-  <div class="snowfall" id="snowfall" aria-hidden="true"></div>
-  <div class="header-inner">
-    <div class="header-text">
-      <div class="eyebrow"></div>
-      <h1 class="hero-title">CHRISTMAS PARTY 2026</h1>
-  </div>
-    <img class="header-logo" src="NEW RW LOGO WHITE - HORIZONTAL.png" alt="Royal Air Philippines" width="640" height="230">
-  </div>
-</header>
-<main>
-  <div class="card">
-    <nav class="tabs hidden" id="tabsNav" aria-label="Registration navigation">
-      <button class="tab active" id="registerTab" type="button">Register</button>
-      <button class="tab" id="adminTab" type="button">Attendee List</button>
-    </nav>
+:root {
+  --navy:#102b4e;
+  --blue:#1e4e7a;
+  --ice:#eaf3fb;
+  --silver:#c9d5e2;
+  --ink:#18324d;
+  --muted:#63758a;
+  --white:#fff;
+  --green:#16794b;
+  --red:#b42318;
+}
 
-    <section id="registerView">
-      <h2>Join the celebration!</h2>
-      <p class="intro">Enter your name below to register for the Christmas Party.</p>
-      <form id="registrationForm">
-        <label for="fullName">Full name</label>
-        <input id="fullName" name="fullName" maxlength="80" autocomplete="name" placeholder="e.g. Joan Dela Cruz" required>
-        <label for="dept" style="margin-top:14px">Department</label>
-        <select id="dept" name="dept" required></select>
-        <input id="deptOther" class="hidden" maxlength="60" placeholder="Type your department" style="margin-top:10px" autocomplete="off">
-        <button class="primary" id="submitBtn" type="submit">Register Now</button>
-      </form>
-      <div id="registerStatus" class="status" role="status"></div>
-      <p class="note">Please register only once using your complete name and department. Your name will be included in the event's Duck Race raffle list.</p>
-    </section>
+html {
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
 
-    <section id="adminView" class="hidden">
-      <h2>Attendee dashboard</h2>
-      <p class="intro">Review registrations, manage names, and prepare your Duck Race entries.</p>
-      <div class="stats">
-        <div class="stat"><strong id="totalCount">0</strong><span>Total names</span></div>
-        <div class="stat"><strong id="syncedCount">0</strong><span>Synced online</span></div>
-        <div class="stat"><strong id="pendingCount">0</strong><span>Waiting to sync</span></div>
-      </div>
-      <div class="two">
-        <div><label for="manualName">Add a name manually</label><input id="manualName" placeholder="Full name" maxlength="80"></div>
-        <div><label for="manualDept">Department</label><select id="manualDept"></select><input id="manualDeptOther" class="hidden" maxlength="60" placeholder="Type department" style="margin-top:10px" autocomplete="off"></div>
-      </div>
-      <button class="secondary" id="addManual" style="width:100%;padding:13px;margin-top:10px">Add attendee</button>
-      <div class="toolbar">
-        <button class="secondary" id="copyNames">Copy all names</button>
-        <button class="secondary" id="downloadTxt">Download TXT</button>
-        <button class="secondary" id="downloadCsv">Download CSV</button>
-        <button class="secondary" id="refreshBtn">Refresh / Sync</button>
-      </div>
-      <div id="attendeeList" class="attendees"><div class="empty">No registrations yet.</div></div>
-      <div class="qr-wrap">
-        <div id="qrcode" aria-label="Registration QR code"></div>
-        <div><strong>Registration QR code</strong><p class="small">Display this QR code at the registration booth. It points to this website's public URL.</p><button class="secondary" id="printQr">Print QR code</button></div>
-      </div>
-      <div style="margin-top:20px">
-        <label for="backendUrl">Online database URL (Google Apps Script)</label>
-        <input id="backendUrl" placeholder="Paste your deployed Apps Script web app URL">
-        <div class="toolbar"><button class="secondary" id="saveBackend">Save database URL</button><button class="secondary" id="testBackend">Test connection</button></div>
-        <p class="small">Without a database URL, this device still works offline, but registrations from other phones will not automatically appear here. Follow SETUP.md to enable shared online registration.</p>
-      </div>
-      <div id="adminStatus" class="status" role="status"></div>
-    </section>
-  </div>
-  <div class="footer">Made for a wonderful winter celebration ✦ Merry Christmas!</div>
-</main>
+* {
+  box-sizing:border-box;
+}
 
-<div class="modal" id="successModal" role="dialog" aria-modal="true" aria-labelledby="successTitle" aria-hidden="true">
-  <div class="modal-box">
-    <div class="modal-icon">
-      <svg viewBox="0 0 52 52" aria-hidden="true"><circle class="ring" cx="26" cy="26" r="24"/><path class="tick" d="M15 27l8 8 14-16"/><path class="cross" d="M18 18l16 16M34 18L18 34"/><path class="bang" d="M26 15v14M26 37v.5"/></svg>
-    </div>
-    <h3 id="successTitle">You're registered!</h3>
-    <p class="modal-name" id="successName"></p>
-    <p class="modal-text" id="successText"></p>
-    <button class="primary" id="successClose" type="button">Done</button>
-    <div class="modal-timer" aria-hidden="true"><span></span></div>
-  </div>
-</div>
+body {
+  margin:0;
+  min-height:100vh;
+  min-height:100dvh;
+  font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  color:var(--ink);
+  background:radial-gradient(circle at 15% 5%,#fff 0,#eaf3fb 35%,#dce8f3 100%);
+}
 
-<div class="modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle" aria-hidden="true">
-  <div class="modal-box edit-box">
-    <h3 id="editTitle">Edit attendee</h3>
-    <form id="editForm">
-      <label for="editName">Full name</label>
-      <input id="editName" maxlength="80" required autocomplete="off">
-      <label for="editDept" style="margin-top:14px">Department</label>
-      <select id="editDept" required></select>
-      <input id="editDeptOther" class="hidden" maxlength="60" placeholder="Type department" style="margin-top:10px" autocomplete="off">
-      <div id="editError" class="status" role="alert"></div>
-      <div class="edit-actions">
-        <button class="secondary" id="editCancel" type="button">Cancel</button>
-        <button class="primary" id="editSave" type="submit">Save changes</button>
-      </div>
-    </form>
-  </div>
-</div>
+.snow {
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.35;
+  background-image:radial-gradient(#fff 1.2px,transparent 1.2px),radial-gradient(#fff 1px,transparent 1px);
+  background-size:38px 38px,61px 61px;
+  background-position:0 0,18px 24px;
+}
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script>
-(() => {
-  "use strict";
+header {
+  position:relative;
+  background: #020024;
+  background: radial-gradient(circle, rgba(2, 0, 36, 1) 0%, rgba(9, 9, 121, 1) 81%, rgba(255, 255, 255, 1) 100%);
+  color:#fff;
+  text-align:left;
+  padding:40px 22px 38px;
+  overflow:hidden;
+}
 
-  /* =====================================================================
-     1. SETTINGS  (the only part you normally need to edit)
-     ===================================================================== */
-  const CONFIG = {
-    // Google Apps Script web app address (ends in /exec). Built in, so every device uses it.
-    defaultUrl: "https://script.google.com/macros/s/AKfycbwfoL3O1kpnCYbmdRZko72PTYlbhMkJVHNAc3CT8eCgQ8HwAiacIw_exa7-hDFQaOPN/exec",
+.eyebrow {
+  font-size:.72rem;
+  letter-spacing:.24em;
+  color:#d7e7f6;
+  font-weight:700;
+}
 
-    // Departments guests can pick. Exact spelling is used for duplicate detection.
-    departments: [
-      "Chief Executive Office", "HR", "IT", "OPS Support", "Quality Management",
-      "Safety Department", "Accounting & Finance", "Ground OPS", "Procurement M&E", "IFSD", 
-      "Purchasing", "Commercial", "OCC", "Flight Ops", "Maintenance & Engineering"
-    ],
+.hero-title {
+  font-size:clamp(1rem,4.5vw,2.65rem);
+  margin:14px 0 8px;
+  letter-spacing:.04em;
 
-    otherValue: "__other__",     // value of the "Others (not listed)" option
-    jsonpTimeoutMs: 12000,       // give up on the database after 12 s
-    autoSyncMs: 30000,           // retry waiting names every 30 s
-    snowflakes: { phone: 14, desktop: 26 },   // how many snowflakes fall in the header
+   /* slides in once, then floats gently with a soft glow.
+     Uses the separate "translate" property so it never clashes with the
+     transform nudge set for phones further down. */
+  animation:
+    titleIn 5s cubic-bezier(.2,.8,.2,1) .15s both,
+    titleFloat 1s ease-in-out 1.2s infinite,
+    titleGlow 2s ease-in-out 1.2s infinite;
+}
 
-    storage: {                   // browser storage keys
-      attendees: "winterPartyAttendees_v1",
-      queue:     "winterPartyQueue_v1",
-      device:    "winterPartyDevice_v1",
-      url:       "winterPartyBackendUrl_v1"
-    }
-  };
+@keyframes titleIn {
+  from { opacity:0; translate:28px 0; }
+  to   { opacity:1; translate:0 0; }
+}
 
-  /* =====================================================================
-     2. HELPERS
-     ===================================================================== */
-  const $ = id => document.getElementById(id);
-  const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
-  const cleanName = s => String(s || "").trim().replace(/\s+/g, " ");
-  const keyName = s => cleanName(s).toLocaleLowerCase();
-  const keyAtt = (name, dept) => keyName(name) + "|" + keyName(dept);        // duplicate key = name + department
-  const sameAtt = (a, name, dept) => keyAtt(a.name, a.dept) === keyAtt(name, dept);
+@keyframes titleFloat {
+  0%, 100% { translate:0 0; }
+  50%      { translate:0 -4px; }
+}
 
-  // "juan dela cruz" / "JUAN DELA CRUZ" -> "Juan Dela Cruz"; mixed case such as "McDonald" is kept
-  function titleName(n) {
-    if (n !== n.toLowerCase() && n !== n.toUpperCase()) return n;
-    return n.toLowerCase().replace(/(^|[\s\-'’.])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
-  }
+@keyframes titleGlow {
+  0%, 100% { filter:drop-shadow(0 0 0 rgba(255,255,255,0)); }
+  50%      { filter:drop-shadow(0 0 10px rgba(255,255,255,.45)); }
+}
 
-  function load(key, fallback) {
-    try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
-  }
+@media (prefers-reduced-motion:reduce) {
+  .hero-title { animation:none; }
+}
 
-  function showStatus(el, msg, type = "ok") {
-    el.textContent = msg;
-    el.className = "status show " + type;
-  }
+.hero-sub {
+  font-size:.82rem;
+  color:#dce9f5;
+  letter-spacing:.13em;
+}
 
-  /* =====================================================================
-     3. STATE  (saved in this browser)
-     ===================================================================== */
-  const KEYS = CONFIG.storage;
-  const deviceId = localStorage.getItem(KEYS.device) || uuid();
-  localStorage.setItem(KEYS.device, deviceId);
+main {
+  position:relative;
+  width:min(940px,calc(100% - 32px));
+  margin:32px auto 56px;
+}
 
-  let attendees = load(KEYS.attendees, []);   // everyone this device knows about
-  let queue = load(KEYS.queue, []);           // names still waiting to reach the Sheet
-  let backendUrl = CONFIG.defaultUrl.startsWith("https://script.google.com/")
-    ? CONFIG.defaultUrl
-    : (localStorage.getItem(KEYS.url) || "");
+.card {
+  background:rgba(255,255,255,.94);
+  border:1px solid #d5e0eb;
+  border-radius:22px;
+  box-shadow:0 16px 45px rgba(23,55,84,.12);
+  padding:clamp(24px,4vw,38px);
+}
 
-  function saveState() {
-    localStorage.setItem(KEYS.attendees, JSON.stringify(attendees));
-    localStorage.setItem(KEYS.queue, JSON.stringify(queue));
-  }
-  function queueAdd(a) {
-    queue.push({ name: a.name, dept: a.dept, deviceId, createdAt: a.createdAt || new Date().toISOString() });
-    saveState();
-  }
-  function queueRemove(name, dept) {
-    queue = queue.filter(q => !sameAtt(q, name, dept || ""));
-  }
+.tabs {
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  margin-bottom:28px;
+  flex-wrap:wrap;
+}
 
-  /* =====================================================================
-     4. DATABASE (Google Apps Script, JSONP)
-     ===================================================================== */
-  function jsonp(params, timeout = CONFIG.jsonpTimeoutMs) {
-    return new Promise((resolve, reject) => {
-      if (!backendUrl) { reject(new Error("No online database URL configured.")); return; }
-      const cb = "partyCb_" + Math.random().toString(36).slice(2);
-      const script = document.createElement("script");
-      const timer = setTimeout(() => finish(new Error("Connection timed out.")), timeout);
-      function finish(err, data) {
-        clearTimeout(timer); delete window[cb]; script.remove();
-        err ? reject(err) : resolve(data);
-      }
-      window[cb] = data => finish(null, data);
-      const u = new URL(backendUrl);
-      Object.entries({ ...params, callback: cb }).forEach(([k, v]) => u.searchParams.set(k, v));
-      script.onerror = () => finish(new Error("Could not reach the online database."));
-      script.src = u.toString();
-      document.body.appendChild(script);
-    });
-  }
+.tab {
+  border:1px solid #cad8e6;
+  background:#f5f9fd;
+  color:#35536f;
+  padding:11px 18px;
+  border-radius:999px;
+  font-weight:700;
+  cursor:pointer;
+}
 
-  async function registerOnline(name, dept, confirmed) {
-    const result = await jsonp({ action: "register", name, dept, deviceId, confirm: confirmed ? "1" : "0" });
-    if (!result || !result.ok) {
-      const err = new Error((result && result.message) || "The database did not accept this registration.");
-      err.rejected = true;                 // the database answered "no" (not a connection problem)
-      throw err;
-    }
-    return result;
-  }
-  async function fetchOnline() {
-    const result = await jsonp({ action: "list" });
-    if (!result || !result.ok) throw new Error((result && result.message) || "Could not load attendee list.");
-    return result.attendees || [];
-  }
-  const deleteOnline = (name, dept) => jsonp({ action: "delete", name, dept: dept || "" });
-  async function updateOnline(name, dept, newName, newDept) {
-    const result = await jsonp({ action: "update", name, dept: dept || "", newName, newDept });
-    if (!result || !result.ok) {
-      const err = new Error((result && result.message) || "The database did not accept this change.");
-      err.rejected = true;                 // the database answered "no" (not a connection problem)
-      throw err;
-    }
-    return result;
-  }
+.tab.active {
+  background:#090979;
+  color:white;
+  border-color:var(--navy);
+}
 
-  /* =====================================================================
-     5. LOCAL LIST
-     ===================================================================== */
-  function addLocal(name, dept, synced = false) {
-    name = titleName(cleanName(name));
-    dept = cleanName(dept);
-    if (!name) return { ok: false, code: "name", reason: "Enter a name." };
-    if (!dept) return { ok: false, code: "dept", reason: "Enter a department." };
-    if (attendees.some(a => sameAtt(a, name, dept))) {
-      return { ok: false, code: "duplicate", reason: "This person is already registered in that department." };
-    }
-    attendees.push({ id: uuid(), name, dept, createdAt: new Date().toISOString(), synced });
-    saveState();
-    return { ok: true };
-  }
+h2 {
+  margin:0 0 12px;
+  font-size:1.35rem;
+  color:var(--navy);
+}
 
-  async function removeAttendee(a) {
-    if (!confirm("Remove " + a.name + " from the list?")) return;
-    if (backendUrl) {
-      try { await deleteOnline(a.name, a.dept); }
-      catch (e) { showStatus($("adminStatus"), "Could not remove from the online database (" + e.message + "). Try again when online.", "err"); return; }
-    }
-    attendees = attendees.filter(x => x.id !== a.id);
-    queueRemove(a.name, a.dept);
-    saveState(); render();
-  }
+.intro {
+  color:var(--muted);
+  margin:0 0 26px;
+  font-size:.94rem;
+}
 
-  /* =====================================================================
-     5b. EDIT AN ATTENDEE  (the "U" in CRUD)
-     ===================================================================== */
-  let editing = null;                                       // the attendee being edited
+label {
+  display:block;
+  font-size:.83rem;
+  font-weight:700;
+  margin:0 0 10px;
+  color:#284660;
+}
 
-  function openEdit(a) {
-    editing = a;
-    const known = CONFIG.departments.includes(a.dept);
-    $("editName").value = a.name;
-    $("editDept").value = known ? a.dept : (a.dept ? CONFIG.otherValue : "");
-    $("editDeptOther").value = known ? "" : (a.dept || "");
-    $("editDeptOther").classList.toggle("hidden", known || !a.dept);
-    $("editDeptOther").required = !known && !!a.dept;
-    $("editError").className = "status";
-    $("editModal").classList.add("show");
-    $("editModal").setAttribute("aria-hidden", "false");
-    $("editName").focus({ preventScroll: true });
-  }
+input,select {
+  width:100%;
+  padding:15px 16px;
+  border:1px solid #cbd8e5;
+  border-radius:12px;
+  font:inherit;
+  font-size:1rem;
+  outline:none;
+  background:#fff;
+}
 
-  function closeEdit() {
-    $("editModal").classList.remove("show");
-    $("editModal").setAttribute("aria-hidden", "true");
-    editing = null;
-  }
+input:focus,select:focus {
+  border-color:#4e83b4;
+  box-shadow:0 0 0 3px #dcecf9;
+}
 
-  async function saveEdit() {
-    const old = editing;
-    if (!old) return;
-    const name = titleName(cleanName($("editName").value));
-    const dept = getDept("editDept", "editDeptOther");
-    const fail = msg => showStatus($("editError"), msg, "err");
+button {
+  font:inherit;
+}
 
-    if (!name) return fail("Enter a name.");
-    if (!dept) return fail("Choose a department.");
-    if (sameAtt(old, name, dept) && name === old.name && dept === old.dept) { closeEdit(); return; }       // nothing changed
-    if (attendees.some(a => a !== old && sameAtt(a, name, dept))) return fail("Someone with that name and department is already on the list.");
+.primary {
+  width:100%;
+  margin-top:18px;
+  background:#090979;
+  color:#fff;
+  border:0;
+  border-radius:12px;
+  padding:16px;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 7px 16px #173e6226;
+}
 
-    const btn = $("editSave");
-    btn.disabled = true;
-    try {
-      if (old.synced && backendUrl) {                       // already in the Sheet: change it there first
-        try { await updateOnline(old.name, old.dept, name, dept); }
-        catch (e) { return fail(e.rejected ? e.message : e.message + " Try again when online."); }
-      } else {                                              // still waiting on this device: fix the waiting entry too
-        const q = queue.find(x => sameAtt(x, old.name, old.dept || ""));
-        if (q) { q.name = name; q.dept = dept; }
-      }
-      old.name = name; old.dept = dept;
-      saveState(); render(); closeEdit();
-      showStatus($("adminStatus"), "Updated: " + name + " · " + dept, "ok");
-    } finally {
-      btn.disabled = false;
-    }
-  }
+.primary:disabled {
+  opacity:.55;
+  cursor:wait;
+}
 
-  /* =====================================================================
-     6. SYNC  (the Sheet is the source of truth)
-     ===================================================================== */
-  let syncing = false;
-  async function syncAll() {
-    if (syncing) return;
-    syncing = true;
-    try { await syncCore(); } finally { syncing = false; }
-  }
+.note {
+  font-size:.78rem;
+  color:var(--muted);
+  line-height:1.6;
+  margin:18px 0 0;
+}
 
-  async function syncCore() {
-    if (!backendUrl || !navigator.onLine) { render(); return; }
-    try {
-      // 1) upload names waiting on this device
-      for (const item of [...queue]) {
-        try {
-          await registerOnline(item.name, item.dept || "", true);
-          const a = attendees.find(x => sameAtt(x, item.name, item.dept || ""));
-          if (a) a.synced = true;
-        } catch (e) {
-          if (!e.rejected) throw e;                                  // connection problem: stop, retry later
-          attendees = attendees.filter(x => !sameAtt(x, item.name, item.dept || ""));   // refused: drop it
-        }
-        queueRemove(item.name, item.dept);
-      }
-      // 2) download the shared list and make this device match it
-      const remote = await fetchOnline();
-      const inRemote = a => remote.some(r => sameAtt(a, r.name, r.dept || ""));
-      attendees = attendees.filter(a => !a.synced || inRemote(a));          // drop names deleted elsewhere
-      remote.forEach(r => {
-        if (!attendees.some(a => sameAtt(a, r.name, r.dept || ""))) {
-          attendees.push({ id: r.id || "remote-" + keyAtt(r.name, r.dept || ""), name: r.name, dept: r.dept || "", createdAt: r.createdAt || "", synced: true });
-        }
-      });
-      attendees.forEach(a => { if (inRemote(a)) a.synced = true; });
-      saveState();
-      showStatus($("adminStatus"), "Attendee list refreshed. Pending registrations synchronized.", "ok");
-    } catch (e) {
-      showStatus($("adminStatus"), "Offline or unable to sync. Local registrations are saved on this device. " + e.message, "warn");
-    }
-    render();
-  }
+.status {
+  display:none;
+  margin-top:16px;
+  border-radius:12px;
+  padding:14px 16px;
+  font-size:.88rem;
+}
 
-  /* =====================================================================
-     7. DEPARTMENT DROPDOWNS  (+ the "Others" text box)
-     ===================================================================== */
-  function fillDepartments() {
-    ["dept", "manualDept", "editDept"].forEach(id => {
-      const sel = $(id);
-      sel.innerHTML = "";
-      const add = (value, text) => { const o = document.createElement("option"); o.value = value; o.textContent = text; sel.appendChild(o); };
-      add("", "Select department");
-      CONFIG.departments.forEach(d => add(d, d));
-      add(CONFIG.otherValue, "Others (not listed)");
-    });
-  }
+.status.show {
+  display:block;
+}
 
-  // typed "Others" text is matched to an existing spelling so duplicates are still caught
-  function canonDept(d) {
-    d = cleanName(d);
-    if (!d) return "";
-    const known = [...CONFIG.departments, ...attendees.map(a => a.dept).filter(Boolean)];
-    return known.find(x => keyName(x) === keyName(d)) || d;
-  }
-  function getDept(selectId, otherId) {
-    const v = $(selectId).value;
-    return v === CONFIG.otherValue ? canonDept($(otherId).value) : v;
-  }
-  function resetDept(selectId, otherId) {
-    $(selectId).value = "";
-    $(otherId).value = "";
-    $(otherId).classList.add("hidden");
-    $(otherId).required = false;
-  }
-  function bindOther(selectId, otherId) {
-    $(selectId).addEventListener("change", () => {
-      const on = $(selectId).value === CONFIG.otherValue;
-      $(otherId).classList.toggle("hidden", !on);
-      $(otherId).required = on && (selectId === "dept" || selectId === "editDept");
-      if (on) $(otherId).focus(); else $(otherId).value = "";
-    });
-  }
+.status.ok {
+  background:#e7f6ed;
+  color:#12613b;
+}
 
-  /* =====================================================================
-     8. SCREEN RENDERING
-     ===================================================================== */
-  function render() {
-    $("totalCount").textContent = attendees.length;
-    $("syncedCount").textContent = attendees.filter(a => a.synced).length;
-    $("pendingCount").textContent = queue.length;
+.status.warn {
+  background:#fff5df;
+  color:#825500;
+}
 
-    const list = $("attendeeList");
-    if (!attendees.length) { list.innerHTML = '<div class="empty">No registrations yet.</div>'; return; }
-    list.innerHTML = "";
-    [...attendees].sort((a, b) => a.name.localeCompare(b.name)).forEach(a => {
-      const row = document.createElement("div"); row.className = "attendee";
-      const left = document.createElement("div"); left.textContent = a.name;
-      const meta = document.createElement("small");
-      meta.textContent = (a.dept ? a.dept + " · " : "") + (a.synced ? "Synced" : "Pending");
-      left.append(document.createElement("br"), meta);
-      const del = document.createElement("button"); del.className = "remove"; del.textContent = "Remove";
-      del.onclick = () => removeAttendee(a);
-      const edit = document.createElement("button"); edit.className = "edit"; edit.textContent = "Edit";
-      edit.onclick = () => openEdit(a);
-      const actions = document.createElement("div"); actions.className = "row-actions";
-      actions.append(edit, del);
-      row.append(left, actions);
-      list.appendChild(row);
-    });
-  }
+.status.err {
+  background:#fff0ef;
+  color:#a1261d;
+}
 
-  function makeQr() {
-    const el = $("qrcode");
-    el.innerHTML = "";
-    if (!window.QRCode) { el.textContent = "QR generator loads when online."; return; }
-    new QRCode(el, { text: location.href.split("#")[0], width: 150, height: 150, colorDark: "#102b4e", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
-  }
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+  margin:24px 0;
+}
 
-  /* =====================================================================
-     9. REGISTRATION FORM
-     ===================================================================== */
-  async function submitName(name, dept, feedbackEl) {
-    const local = addLocal(name, dept, false);
-    if (!local.ok) {                                          // missing info, or already on this device's list
-      showStatus(feedbackEl, local.reason, "warn");
-      if (local.code === "duplicate") popupAlready({ name: titleName(cleanName(name)), dept: cleanName(dept) });
-      else popupError(local.code === "dept" ? "Choose your department" : "Enter your name", local.reason);
-      return;
-    }
-    const me = attendees[attendees.length - 1];
+.stat {
+  background:#f0f6fb;
+  border:1px solid #dbe6ef;
+  border-radius:14px;
+  padding:16px;
+}
 
-    if (backendUrl && navigator.onLine) {
-      try {
-        let result = await registerOnline(me.name, me.dept, false);
-        if (result.needsConfirm) {        // same name already exists in another department
-          const msg = "Someone named " + me.name + " is already registered under: " + (result.depts || []).join(", ") +
-            ".\n\nPress OK only if you are a DIFFERENT person. Press Cancel if you already registered.";
-          if (window.confirm(msg)) {
-            result = await registerOnline(me.name, me.dept, true);
-          } else {
-            attendees = attendees.filter(a => a !== me); saveState();
-            showStatus(feedbackEl, "Cancelled. You are already on the list, so there is no need to register again.", "warn");
-            showPopup("warning", "Not registered again", me, "Nothing was added because you chose Cancel. If you already registered, your name is on the list.");
-            $("fullName").value = ""; resetDept("dept", "deptOther"); render();
-            return;
-          }
-        }
-        me.synced = true; queueRemove(me.name, me.dept); saveState();
-        showStatus(feedbackEl, result.duplicate
-          ? "This name is already registered. No need to register again."
-          : "You're registered! Your name has been added to the attendee list.", "ok");
-        if (result.duplicate) popupAlready(me); else popupSuccess(me);
-      } catch (e) {
-        if (e.rejected) {                 // the database refused it: nothing was saved, keep the form filled so they can retry
-          attendees = attendees.filter(a => a !== me); saveState();
-          showStatus(feedbackEl, "Registration was not accepted. " + e.message, "err");
-          popupError("Registration not accepted", e.message + " Please check your details and try again.");
-          render();
-          return;
-        }
-        queueAdd(me);                     // connection problem: keep it on this device and upload later
-        showStatus(feedbackEl, "Saved on this device. It will sync when the connection is available. (" + e.message + ")", "warn");
-        popupSaved(me);
-      }
-    } else {
-      queueAdd(me);
-      showStatus(feedbackEl, "Saved on this device. It will sync when you're online.", "warn");
-      popupSaved(me);
-    }
-    $("fullName").value = ""; resetDept("dept", "deptOther"); render();
-  }
+.stat strong {
+  display:block;
+  font-size:1.45rem;
+  color:var(--navy);
+  margin-bottom:4px;
+}
 
-  /* =====================================================================
-     9b. POP-UP MESSAGES  (success / saved offline / warning / error)
-     ===================================================================== */
-  let popupTimer, popupType = "";
-  const POPUP_STYLES = {                        // seconds before it closes itself + button label
-    success: { seconds: 8,  button: "Done" },
-    pending: { seconds: 8,  button: "Done" },
-    warning: { seconds: 10, button: "OK" },
-    error:   { seconds: 12, button: "Try again" }
-  };
+.stat span {
+  font-size:.72rem;
+  color:var(--muted);
+}
 
-  function showPopup(type, title, person, text) {
-    const modal = $("successModal"), cfg = POPUP_STYLES[type];
-    popupType = type;
-    modal.className = "modal " + type;
-    $("successTitle").textContent = title;
-    $("successName").textContent = person ? person.name + (person.dept ? " · " + person.dept : "") : "";
-    $("successName").classList.toggle("hidden", !person);
-    $("successText").textContent = text;
-    $("successClose").textContent = cfg.button;
-    modal.style.setProperty("--auto", cfg.seconds + "s");
-    clearTimeout(popupTimer);
-    void modal.offsetWidth;                                   // restart the animations
-    modal.classList.add("show");
-    modal.setAttribute("aria-hidden", "false");
-    $("successClose").focus({ preventScroll: true });
-    popupTimer = setTimeout(() => hidePopup(false), cfg.seconds * 1000);
-  }
+.toolbar {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:18px 0;
+}
 
-  function hidePopup(refocusForm) {
-    clearTimeout(popupTimer);
-    const modal = $("successModal");
-    modal.classList.remove("show");
-    modal.setAttribute("aria-hidden", "true");
-    if (refocusForm && popupType === "error") $("fullName").focus({ preventScroll: true });
-  }
+.secondary {
+  border:1px solid #cbd8e5;
+  background:#f7fafd;
+  color:#244561;
+  padding:11px 15px;
+  border-radius:10px;
+  font-weight:700;
+  cursor:pointer;
+}
 
-  const popupSuccess = p => showPopup("success", "You're registered!", p, "Thank you! Your name is on the Duck Race raffle list. See you at the party!");
-  const popupSaved = p => showPopup("pending", "Saved on this device", p, "Your name is saved and will upload automatically when this device is back online.");
-  const popupAlready = p => showPopup("warning", "Already registered", p, "This name is already on the list under that department, so there is no need to register again. If you are a different person with the same name, please choose your own department.");
-  const popupError = (title, text) => showPopup("error", title, null, text);
+.danger {
+  color:#a1261d;
+  border-color:#efc9c5;
+}
 
-  /* =====================================================================
-     10. ADMIN ACTIONS  (open the site with /#admin)
-     ===================================================================== */
-  const namesText = () => attendees.map(a => a.name).join("\n");
+.attendees {
+  border:1px solid #dce5ed;
+  border-radius:14px;
+  overflow:hidden;
+}
 
-  function download(filename, content, type) {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([content], { type }));
-    a.download = filename; a.click();
-    URL.revokeObjectURL(a.href);
-  }
+.attendee {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:14px 16px;
+  border-bottom:1px solid #edf1f5;
+}
 
-  function addManual() {
-    const name = titleName(cleanName($("manualName").value));
-    const dept = getDept("manualDept", "manualDeptOther");
-    const r = addLocal(name, dept, false);
-    if (!r.ok) { showStatus($("adminStatus"), r.reason, "warn"); return; }
-    const me = attendees[attendees.length - 1];
-    if (backendUrl && navigator.onLine) {
-      registerOnline(me.name, me.dept, true)
-        .then(() => { me.synced = true; saveState(); render(); })
-        .catch(() => { queueAdd(me); render(); });
-    } else {
-      queueAdd(me);
-    }
-    $("manualName").value = ""; resetDept("manualDept", "manualDeptOther"); render();
-  }
+.attendee:last-child {
+  border-bottom:0;
+}
 
-  async function copyNames() {
-    try {
-      await navigator.clipboard.writeText(namesText());
-      showStatus($("adminStatus"), "Copied " + attendees.length + " names. Paste them into Duck Race Name Picker.", "ok");
-    } catch {
-      showStatus($("adminStatus"), "Clipboard access unavailable. Use Download TXT instead.", "warn");
-    }
-  }
+.attendee small {
+  color:#8292a3;
+}
 
-  function downloadCsv() {
-    const q = s => '"' + String(s || "").replace(/"/g, '""') + '"';
-    download("christmas-party-attendees.csv", "Full Name,Department\n" + attendees.map(a => q(a.name) + "," + q(a.dept)).join("\n"), "text/csv;charset=utf-8");
-  }
+.remove {
+  border:0;
+  background:#fff0ef;
+  color:#a1261d;
+  border-radius:8px;
+  padding:7px 11px;
+  cursor:pointer;
+}
 
-  function saveBackendUrl() {
-    const value = $("backendUrl").value.trim();
-    if (value && !value.startsWith("https://script.google.com/")) {
-      showStatus($("adminStatus"), "Please enter the deployed Google Apps Script web app URL.", "warn"); return;
-    }
-    backendUrl = value;
-    localStorage.setItem(KEYS.url, value);
-    showStatus($("adminStatus"), value ? "Database URL saved on this device." : "Database URL cleared.", "ok");
-    syncAll();
-  }
+.empty {
+  text-align:center;
+  color:#8292a3;
+  padding:30px 20px;
+}
 
-  async function testBackend() {
-    try {
-      const r = await fetchOnline();
-      showStatus($("adminStatus"), "Connection successful. " + r.length + " names found in the shared database.", "ok");
-    } catch (e) {
-      showStatus($("adminStatus"), "Connection failed: " + e.message, "err");
-    }
-  }
+.hidden {
+  display:none!important;
+}
 
-  /* =====================================================================
-     11. NAVIGATION  (guests only see the form; /#admin shows the tabs)
-     ===================================================================== */
-  const isAdmin = () => location.hash === "#admin";
+.two {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
 
-  function setTab(which) {
-    if (which !== "register" && !isAdmin()) which = "register";
-    const reg = which === "register";
-    $("registerView").classList.toggle("hidden", !reg);
-    $("adminView").classList.toggle("hidden", reg);
-    $("registerTab").classList.toggle("active", reg);
-    $("adminTab").classList.toggle("active", !reg);
-    if (!reg) { render(); makeQr(); syncAll(); }
-  }
+.qr-wrap {
+  display:flex;
+  gap:20px;
+  align-items:center;
+  flex-wrap:wrap;
+  background:#f2f7fb;
+  border:1px solid #dce6ef;
+  border-radius:14px;
+  padding:18px;
+  margin-top:22px;
+}
 
-  function applyMode() {
-    $("tabsNav").classList.toggle("hidden", !isAdmin());
-    if (!isAdmin()) setTab("register");
-  }
+.qr-wrap img,.qr-wrap canvas {
+  width:150px!important;
+  height:150px!important;
+  background:#fff;
+  padding:8px;
+  border-radius:10px;
+}
 
-  /* =====================================================================
-     11b. FALLING SNOWFLAKES  (header decoration only)
-     ===================================================================== */
-  function startSnowfall() {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;   // respect "reduce motion"
-    const box = $("snowfall"), header = box.parentElement;               // the snow lives inside the header only
-    const headerHeight = () => Math.max(header.offsetHeight, 90);
-    const setHeight = () => box.style.setProperty("--h", headerHeight() + "px");
-    setHeight();
-    window.addEventListener("resize", setHeight);
+.small {
+  font-size:.77rem;
+  color:var(--muted);
+  line-height:1.6;
+}
 
-    const count = innerWidth < 600 ? CONFIG.snowflakes.phone : CONFIG.snowflakes.desktop;
-    const rand = (min, max) => min + Math.random() * (max - min);
-    for (let i = 0; i < count; i++) {
-      const speed = rand(14, 28);                                         // pixels per second: slow and calm
-      const fall = (headerHeight() + 60) / speed;                         // seconds to cross the header
-      const f = document.createElement("span");
-      f.className = "flake";
-      f.style.setProperty("--x", rand(0, 100).toFixed(1) + "%");
-      f.style.setProperty("--s", Math.round(rand(12, 24)) + "px");
-      f.style.setProperty("--o", rand(0.8, 1).toFixed(2));
-      f.style.setProperty("--fall", fall.toFixed(1) + "s");
-      f.style.setProperty("--sway-t", rand(3, 6).toFixed(1) + "s");
-      f.style.setProperty("--drift", Math.round(rand(8, 22)) + "px");
-      f.style.setProperty("--delay", (-rand(0, fall)).toFixed(1) + "s");  // negative = already falling at page load
-      box.appendChild(f);
-    }
-  }
+.footer {
+  text-align:center;
+  color:#7a8b9c;
+  font-size:.75rem;
+  margin:22px 0;
+}
 
-  /* =====================================================================
-     12. START-UP
-     ===================================================================== */
-  function wireEvents() {
-    $("registerTab").onclick = () => setTab("register");
-    $("adminTab").onclick = () => setTab("admin");
+.attendee div {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
 
-    $("registrationForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const btn = $("submitBtn");
-      btn.disabled = true;
-      submitName($("fullName").value, getDept("dept", "deptOther"), $("registerStatus"))
-        .catch(() => popupError("Something went wrong", "Your registration could not be completed. Please try again."))
-        .finally(() => { btn.disabled = false; });
-    });
+/* Header: text on the left, logo on the right, on every screen size */
+.header-inner {
+  position:relative;
+  z-index:1;                /* title and logo stay above the snow */
+  width:min(940px,100%);
+  margin:0 auto;
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:clamp(12px,3vw,24px);
+}
 
-    $("addManual").onclick = addManual;
-    $("copyNames").onclick = copyNames;
-    $("downloadTxt").onclick = () => download("christmas-party-duck-race-names.txt", namesText(), "text/plain;charset=utf-8");
-    $("downloadCsv").onclick = downloadCsv;
-    $("refreshBtn").onclick = syncAll;
-    $("saveBackend").onclick = saveBackendUrl;
-    $("testBackend").onclick = testBackend;
-    $("printQr").onclick = () => window.print();
-    $("successClose").onclick = () => hidePopup(true);
-    $("successModal").addEventListener("click", e => { if (e.target === $("successModal")) hidePopup(false); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape") { hidePopup(false); closeEdit(); } });
+.header-text {
+  min-width:0;
+  flex:1 1 auto;
+}
 
-    bindOther("dept", "deptOther");
-    bindOther("manualDept", "manualDeptOther");
-    bindOther("editDept", "editDeptOther");
-    $("editForm").addEventListener("submit", e => { e.preventDefault(); saveEdit(); });
-    $("editCancel").onclick = closeEdit;
-    $("editModal").addEventListener("click", e => { if (e.target === $("editModal")) closeEdit(); });
-    window.addEventListener("hashchange", applyMode);
-    window.addEventListener("online", syncAll);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden && queue.length) syncAll(); });
-    setInterval(() => { if (queue.length) syncAll(); }, CONFIG.autoSyncMs);
-  }
+.header-logo {
+  flex:0 0 auto;
+  width:clamp(96px,26vw,200px);
+  height:auto;
+}
 
-  function init() {
-    $("backendUrl").value = backendUrl;
-    fillDepartments();
-    wireEvents();
-    startSnowfall();
-    applyMode();
-    render();
-    if (queue.length) syncAll();
-    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
-  }
+/* ===================== Pop-up messages (success / saved / warning / error) ===================== */
+.modal {
+  position:fixed;
+  inset:0;
+  z-index:50;
+  display:grid;
+  place-items:center;
+  padding:20px;
+  background:rgba(2,0,36,.55);
+  -webkit-backdrop-filter:blur(4px);
+  backdrop-filter:blur(4px);
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .25s ease, visibility .25s;
+}
 
-  init();
-})();
-</script>
-</body>
-</html>
+.modal.show {
+  opacity:1;
+  visibility:visible;
+}
+
+.modal-box {
+  width:min(380px,100%);
+  background:#fff;
+  border-radius:24px;
+  padding:30px 24px 22px;
+  text-align:center;
+  box-shadow:0 24px 60px rgba(2,0,36,.35);
+  transform:translateY(14px) scale(.96);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1);
+}
+
+.modal.show .modal-box {
+  transform:none;
+}
+
+.modal-icon {
+  width:76px;
+  height:76px;
+  margin:0 auto 14px;
+}
+
+.modal-icon svg {
+  width:100%;
+  height:100%;
+}
+
+.modal .ring,
+.modal .tick,
+.modal .cross,
+.modal .bang {
+  fill:none;
+  stroke:var(--green);
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.modal .ring  { stroke-width:3; stroke-dasharray:151; stroke-dashoffset:151; }
+.modal .tick  { stroke-width:4; stroke-dasharray:40;  stroke-dashoffset:40; }
+.modal .cross { stroke-width:4; stroke-dasharray:48;  stroke-dashoffset:48; display:none; }
+.modal .bang  { stroke-width:4; stroke-dasharray:16;  stroke-dashoffset:16; display:none; }
+
+.modal.show .ring { animation:draw .6s .1s ease forwards; }
+.modal.show .tick,
+.modal.show .cross,
+.modal.show .bang { animation:draw .35s .5s ease forwards; }
+
+@keyframes draw {
+  to { stroke-dashoffset:0; }
+}
+
+/* Saved on this device (no internet yet): amber check */
+.modal.pending .ring,
+.modal.pending .tick {
+  stroke:#b7791f;
+}
+
+/* Already registered / not registered again: amber exclamation mark */
+.modal.warning .ring,
+.modal.warning .bang {
+  stroke:#b7791f;
+}
+.modal.warning .tick { display:none; }
+.modal.warning .bang { display:inline; }
+
+/* Error: red cross and a small shake */
+.modal.error .ring,
+.modal.error .cross {
+  stroke:var(--red);
+}
+.modal.error .tick { display:none; }
+.modal.error .cross { display:inline; }
+.modal.error h3 { color:var(--red); }
+.modal.error .modal-timer span { background:var(--red); }
+.modal.error.show .modal-box { animation:shake .45s .3s both; }
+
+@keyframes shake {
+  0%, 100% { transform:none; }
+  20% { transform:translateX(-8px); }
+  40% { transform:translateX(8px); }
+  60% { transform:translateX(-5px); }
+  80% { transform:translateX(4px); }
+}
+
+.modal h3 {
+  margin:0 0 6px;
+  font-size:1.35rem;
+  color:var(--navy);
+}
+
+.modal-name {
+  margin:0 0 10px;
+  font-weight:800;
+  color:#090979;
+  overflow-wrap:anywhere;
+}
+
+.modal-text {
+  margin:0;
+  font-size:.92rem;
+  line-height:1.6;
+  color:var(--muted);
+}
+
+.modal .primary {
+  margin-top:20px;
+}
+
+.modal-timer {
+  height:4px;
+  margin-top:16px;
+  border-radius:4px;
+  background:#e5edf5;
+  overflow:hidden;
+}
+
+.modal-timer span {
+  display:block;
+  height:100%;
+  background:#090979;
+  transform-origin:left;
+}
+
+.modal.show .modal-timer span {
+  animation:shrink var(--auto,8s) linear forwards;
+}
+
+@keyframes shrink {
+  to { transform:scaleX(0); }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .modal, .modal-box { transition:none; }
+  .modal.show .ring, .modal.show .tick, .modal.show .cross, .modal.show .bang { animation:none; stroke-dashoffset:0; }
+  .modal.error.show .modal-box { animation:none; }
+}
+
+/* ===================== Falling silver snowflakes (header only) ===================== */
+.snowfall {
+  position:absolute;        /* sits inside the header only */
+  inset:0;
+  z-index:0;                /* behind the title and logo */
+  pointer-events:none;      /* taps and clicks go straight through */
+  overflow:hidden;
+}
+
+.flake {
+  position:absolute;
+  top:0;
+  left:var(--x);
+  width:var(--s);
+  height:var(--s);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='4' y1='4' x2='36' y2='36'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.55' stop-color='%23d5dee9'/%3E%3Cstop offset='1' stop-color='%23a9b8cc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke-linecap='round' stroke='%235f7a9c' stroke-opacity='.8' stroke-width='5.2'%3E%3Cpath d='M20 3V37M20 10l-4.5-3.5M20 10l4.5-3.5M20 30l-4.5 3.5M20 30l4.5 3.5'/%3E%3Cpath d='M20 3V37M20 10l-4.5-3.5M20 10l4.5-3.5M20 30l-4.5 3.5M20 30l4.5 3.5' transform='rotate(60 20 20)'/%3E%3Cpath d='M20 3V37M20 10l-4.5-3.5M20 10l4.5-3.5M20 30l-4.5 3.5M20 30l4.5 3.5' transform='rotate(120 20 20)'/%3E%3C/g%3E%3Cg fill='none' stroke-linecap='round' stroke='url(%23g)' stroke-width='2.6'%3E%3Cpath d='M20 3V37M20 10l-4.5-3.5M20 10l4.5-3.5M20 30l-4.5 3.5M20 30l4.5 3.5'/%3E%3Cpath d='M20 3V37M20 10l-4.5-3.5M20 10l4.5-3.5M20 30l-4.5 3.5M20 30l4.5 3.5' transform='rotate(60 20 20)'/%3E%3Cpath d='M20 3V37M20 10l-4.5-3.5M20 10l4.5-3.5M20 30l-4.5 3.5M20 30l4.5 3.5' transform='rotate(120 20 20)'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
+  opacity:var(--o);
+  will-change:transform;
+  animation:
+    flakeFall var(--fall) linear var(--delay) infinite,
+    flakeSway var(--sway-t) ease-in-out var(--delay) infinite alternate;
+}
+
+@keyframes flakeFall {
+  from { transform:translate3d(0,-60px,0); }
+  to   { transform:translate3d(0,calc(var(--h,160px) + 60px),0); }
+}
+
+@keyframes flakeSway {
+  from { translate:calc(var(--drift) * -1) 0; rotate:-25deg; }
+  to   { translate:var(--drift) 0; rotate:25deg; }
+}
+
+@media print {
+  .snowfall { display:none; }
+}
+
+/* ===================== Edit attendee (pop-up form) ===================== */
+.row-actions,
+.attendee .row-actions {
+  display:flex;
+  gap:8px;
+  flex:0 0 auto;
+  min-width:auto;
+}
+
+.edit {
+  border:0;
+  background:#e8f0fa;
+  color:var(--blue);
+  border-radius:8px;
+  padding:7px 11px;
+  cursor:pointer;
+}
+
+.edit-box {
+  text-align:left;
+}
+
+.edit-box h3 {
+  margin:0 0 18px;
+}
+
+.edit-actions {
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+
+.edit-actions .primary {
+  margin-top:0;
+  flex:1;
+}
+
+.edit-actions .secondary {
+  flex:0 0 auto;
+  padding:0 20px;
+}
+
+/* ===================== Search (admin) ===================== */
+.search-row {
+  display:flex;
+  gap:10px;
+  margin:18px 0 6px;
+}
+
+.search-row input {
+  flex:1;
+  min-width:0;
+  -webkit-appearance:none;
+  appearance:none;
+}
+
+.search-row .secondary {
+  flex:0 0 auto;
+}
+
+.search-row input::-webkit-search-cancel-button {
+  -webkit-appearance:none;      /* the Clear button replaces the browser's own x */
+}
+
+#searchInfo {
+  margin:0 0 10px;
+  min-height:1.2em;
+}
+
+/* ===================== Responsive ===================== */
+/* Layout changes happen only at these breakpoints; everything between them
+   (headings, header logo, card padding, etc.) already scales fluidly. */
+
+/* Phones and small tablets: up to 600px */
+@media (max-width:600px) {
+  header { padding:clamp(22px,6vw,28px) 14px; }
+  .hero-title { font-size:clamp(.9rem,2vw,1.35rem); }
+  .hero-title {transform:translateX(20px);}
+  .header-logo { transform:translateX(-20px); }
+  main { width:calc(100% - 20px); margin:16px auto 36px; }
+  .card { padding:20px; border-radius:18px; }
+  .tabs .tab { flex:1 1 auto; text-align:center; }
+  .two { grid-template-columns:1fr; gap:14px; }
+  .stats { gap:6px; }
+  .stat { padding:10px; }
+  .stat strong { font-size:1.2rem; }
+  .toolbar .secondary { flex:1 1 calc(50% - 10px); }
+  .attendee { padding:12px; gap:10px; font-size:.9rem; }
+  .qr-wrap { justify-content:center; text-align:center; }
+  .eyebrow { font-size:.66rem; letter-spacing:.14em; }
+}
+
+/* Small phones: up to 380px (iPhone SE, Galaxy Fold, compact Androids) */
+@media (max-width:380px) {
+  header { padding:22px 10px 24px; }
+  .eyebrow { letter-spacing:.14em; }
+  .hero-sub { font-size:.72rem; letter-spacing:.06em; }
+  .card { padding:16px; }
+  .stat span { font-size:.66rem; }
+  .toolbar .secondary { flex:1 1 100%; }
+}
+
+/* Phones held sideways (short and not wide, so desktop windows are unaffected) */
+@media (max-height:500px) and (max-width:950px) and (orientation:landscape) {
+  header { padding:14px 14px 20px; }
+  .hero-title { margin:4px 0; }
+  main { margin:12px auto 24px; }
+}
+
+/* Touch screens: comfortable tap targets */
+@media (hover:none) and (pointer:coarse) {
+  .tab, .secondary, .primary, .remove, .edit, input, select { min-height:44px; }
+}
