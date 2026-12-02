@@ -618,6 +618,33 @@ button {
   padding:0 20px;
 }
 
+/* ===================== Search (admin) ===================== */
+.search-row {
+  display:flex;
+  gap:10px;
+  margin:18px 0 6px;
+}
+
+.search-row input {
+  flex:1;
+  min-width:0;
+  -webkit-appearance:none;
+  appearance:none;
+}
+
+.search-row .secondary {
+  flex:0 0 auto;
+}
+
+.search-row input::-webkit-search-cancel-button {
+  -webkit-appearance:none;      /* the Clear button replaces the browser's own x */
+}
+
+#searchInfo {
+  margin:0 0 10px;
+  min-height:1.2em;
+}
+
 /* ===================== Responsive ===================== */
 /* Layout changes happen only at these breakpoints; everything between them
    (headings, header logo, card padding, etc.) already scales fluidly. */
