@@ -333,8 +333,8 @@ button {
 }
 
 .qr-wrap img,.qr-wrap canvas {
-  width:150px!important;
-  height:150px!important;
+  width:220px!important;
+  height:220px!important;
   background:#fff;
   padding:8px;
   border-radius:10px;
