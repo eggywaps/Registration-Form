@@ -71,7 +71,7 @@
       <div id="attendeeList" class="attendees"><div class="empty">No registrations yet.</div></div>
       <div class="qr-wrap">
         <div id="qrcode" aria-label="Registration QR code"></div>
-        <div><strong>Registration QR code</strong><p class="small">Display this QR code at the registration booth. It points to this website's public URL.</p><button class="secondary" id="printQr">Print QR code</button></div>
+        <div><strong>Registration QR code</strong><p class="small">This QR Code will point to this website's public URL.</p><button class="secondary" id="printQr">Print QR code</button></div>
       </div>
       <div style="margin-top:20px">
         <label for="backendUrl">Online database URL (Google Apps Script)</label>
@@ -114,8 +114,6 @@
     </form>
   </div>
 </div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 (() => {
   "use strict";
@@ -432,10 +430,7 @@
   }
 
   function makeQr() {
-    const el = $("qrcode");
-    el.innerHTML = "";
-    if (!window.QRCode) { el.textContent = "QR generator loads when online."; return; }
-    new QRCode(el, { text: location.href.split("#")[0], width: 150, height: 150, colorDark: "#102b4e", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+    $("qrcode").innerHTML = '<img src= "QRCODE.jpg" alt="Registration QR Code">';
   }
 
   /* =====================================================================
